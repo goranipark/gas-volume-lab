@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4학년 과학 - 압력과 온도에 따른 기체의 부피 변화</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Jua & Noto Sans KR for friendly elementary school vibe -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f0f9ff;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        
+        /* Custom Large Slider Styling for Elementary Students */
+        input[type=range].kid-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 24px;
+            border-radius: 999px;
+            outline: none;
+            cursor: pointer;
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.15);
+            transition: background 0.2s;
+        }
+        
+        /* Slider Thumb */
+        input[type=range].kid-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 5px solid #3b82f6;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            cursor: grab;
+            transition: transform 0.15s ease, border-color 0.2s ease;
+        }
+        input[type=range].kid-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        input[type=range].kid-slider::-webkit-slider-thumb:active {
+            cursor: grabbing;
+            transform: scale(0.95);
+        }
+
+        input[type=range].temp-slider::-webkit-slider-thumb {
+            border-color: #f97316;
+        }
+        input[type=range].vacuum-slider::-webkit-slider-thumb {
+            border-color: #8b5cf6;
+        }
+
+        /* Bubbly Button Effects */
+        .btn-3d {
+            transition: all 0.12s ease;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.15);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+        }
+
+        /* Animations */
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-bounce-slow {
+            animation: bounce-slow 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: pop-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 pb-8">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-white border-b-4 border-sky-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center text-white text-2xl shadow-md">
+                    🧪
+                </div>
+                <div>
+                    <span class="text-xs font-bold bg-sky-100 text-sky-700 px-2.5 py-0.5 rounded-full">4학년 과학 · 3. 여러 가지 기체</span>
+                    <h1 class="text-xl sm:text-2xl font-jua text-slate-800 tracking-wide mt-0.5">기체의 부피 변화 생생 실험실</h1>
+                </div>
+            </div>
+
+            <!-- Utility Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Toggle Particles Button -->
+                <button id="toggleParticlesBtn" onclick="toggleParticles()" class="btn-3d flex items-center gap-2 px-4 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-indigo-500 text-white border-2 border-indigo-600">
+                    <span id="particleIcon">🔍</span>
+                    <span id="particleText">기체 알갱이 돋보기: 켜짐</span>
+                </button>
+
+                <!-- Toggle Sound Button -->
+                <button id="toggleSoundBtn" onclick="toggleSound()" class="btn-3d flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-amber-100 text-amber-800 border-2 border-amber-300" title="효과음 켜기/끄기">
+                    <span id="soundIcon">🔊</span>
+                    <span id="soundText" class="hidden sm:inline">소리 켜짐</span>
+                </button>
+
+                <!-- Reset Button -->
+                <button onclick="resetCurrentLab()" class="btn-3d flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-slate-100 hover:bg-slate-200 text-slate-700 border-2 border-slate-300">
+                    <span>🔄</span>
+                    <span class="hidden sm:inline">처음으로</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 mt-5 flex-1 flex flex-col gap-5">
+
+        <!-- Experiment Mode Tabs (3 Experiments) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+            <button id="tabPressure" onclick="switchMode('pressure')" class="btn-3d py-3.5 px-4 rounded-3xl font-jua text-lg sm:text-xl flex items-center justify-start gap-3 border-4 transition-all bg-blue-500 text-white border-blue-600 shadow-lg">
+                <span class="text-2xl sm:text-3xl shrink-0">💉</span>
+                <div class="text-left">
+                    <div class="text-xs font-sans font-bold text-blue-100" id="tabPressureSub">실험 1 · 압력 높이기</div>
+                    <div class="leading-tight">주사기 피스톤 누르기</div>
+                </div>
+                <span id="badgePressure" class="hidden ml-auto bg-yellow-300 text-yellow-900 text-xs font-sans font-black px-2.5 py-1 rounded-full shrink-0">⭐ 완료</span>
+            </button>
+
+            <button id="tabVacuum" onclick="switchMode('vacuum')" class="btn-3d py-3.5 px-4 rounded-3xl font-jua text-lg sm:text-xl flex items-center justify-start gap-3 border-4 transition-all bg-white text-slate-600 border-slate-200 hover:bg-purple-50">
+                <span class="text-2xl sm:text-3xl shrink-0">🫙</span>
+                <div class="text-left">
+                    <div class="text-xs font-sans font-bold text-slate-400" id="tabVacuumSub">실험 2 · 압력 낮추기</div>
+                    <div class="leading-tight">공기 빼는 장치 속 고무풍선</div>
+                </div>
+                <span id="badgeVacuum" class="hidden ml-auto bg-yellow-300 text-yellow-900 text-xs font-sans font-black px-2.5 py-1 rounded-full shrink-0">⭐ 완료</span>
+            </button>
+
+            <button id="tabTemp" onclick="switchMode('temp')" class="btn-3d py-3.5 px-4 rounded-3xl font-jua text-lg sm:text-xl flex items-center justify-start gap-3 border-4 transition-all bg-white text-slate-600 border-slate-200 hover:bg-orange-50">
+                <span class="text-2xl sm:text-3xl shrink-0">🎈</span>
+                <div class="text-left">
+                    <div class="text-xs font-sans font-bold text-slate-400" id="tabTempSub">실험 3 · 온도 변화</div>
+                    <div class="leading-tight">온도와 기체 부피</div>
+                </div>
+                <span id="badgeTemp" class="hidden ml-auto bg-yellow-300 text-yellow-900 text-xs font-sans font-black px-2.5 py-1 rounded-full shrink-0">⭐ 완료</span>
+            </button>
+        </div>
+
+
+        <!-- Simulation Workspace Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+            <!-- Left Column: Visual Simulation Canvas (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-3xl border-4 border-sky-200 shadow-md p-4 flex flex-col justify-between relative overflow-hidden">
+                
+                <!-- Top Status Pill inside Canvas Area -->
+                <div class="flex flex-wrap items-center justify-between gap-2 z-10 mb-2">
+                    <div id="simTitleBadge" class="bg-blue-100 text-blue-800 font-jua text-lg px-4 py-1.5 rounded-2xl flex items-center gap-2">
+                        <span>💉</span>
+                        <span>주사기 피스톤 실험 (입구를 막은 상태)</span>
+                    </div>
+                    <div id="simLegendBadge" class="bg-slate-100 px-3 py-1 rounded-xl text-xs sm:text-sm font-bold text-slate-600 flex items-center gap-2">
+                        <span class="inline-block w-3 h-3 rounded-full bg-sky-500"></span>
+                        <span>파란 공 = 공기(기체) 알갱이</span>
+                    </div>
+                </div>
+
+                <!-- Interactive Canvas Container -->
+                <div class="relative w-full h-[340px] sm:h-[390px] bg-gradient-to-b from-slate-50 to-sky-50 rounded-2xl border-2 border-slate-200 overflow-hidden flex items-center justify-center">
+                    <canvas id="simCanvas" class="w-full h-full block"></canvas>
+                </div>
+
+                <!-- Real-Time Observation Feedback Banner -->
+                <div id="liveFeedbackBox" class="mt-3 bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 flex items-center gap-3.5 transition-colors duration-300">
+                    <div id="feedbackEmoji" class="text-3xl sm:text-4xl animate-bounce-slow shrink-0">👀</div>
+                    <div class="flex-1">
+                        <div class="text-xs font-black text-sky-600 uppercase tracking-wider">실시간 관찰 일지</div>
+                        <p id="feedbackMessage" class="text-base sm:text-lg font-bold text-slate-800 leading-snug mt-0.5">
+                            오른쪽 슬라이더를 움직여서 피스톤을 누르는 힘을 바꾸어 보세요!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Slider Controls & Gauges + Self Check (5 cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-5 justify-between">
+
+                <!-- 1. Control & Gauge Card -->
+                <div class="bg-white rounded-3xl border-4 border-sky-200 shadow-md p-5 flex flex-col gap-5">
+                    
+                    <!-- PRESSURE CONTROLS (Shown in 'pressure' mode) -->
+                    <div id="pressureControls" class="flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-jua text-xl sm:text-2xl text-slate-800 flex items-center gap-2">
+                                <span>👇</span> 피스톤 누르는 힘 조절하기
+                            </h2>
+                            <span id="pressureLevelBadge" class="px-3.5 py-1 rounded-full font-black text-sm bg-blue-100 text-blue-700">
+                                보통 힘
+                            </span>
+                        </div>
+
+                        <!-- Slider Box -->
+                        <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200">
+                            <div class="flex justify-between text-sm font-black mb-2">
+                                <span class="text-emerald-600">☁️ 약하게 (당김)</span>
+                                <span class="text-blue-600">🖐️ 보통</span>
+                                <span class="text-rose-600">💪 세게 누르기!</span>
+                            </div>
+                            <input id="pressureSlider" type="range" min="0" max="100" value="30" 
+                                class="kid-slider bg-gradient-to-r from-emerald-300 via-blue-400 to-rose-500"
+                                oninput="handlePressureChange(this.value)">
+                            
+                            <!-- Quick Preset Buttons for Easy Clicking -->
+                            <div class="grid grid-cols-3 gap-2 mt-4">
+                                <button onclick="setPressurePreset(0)" class="btn-3d py-2.5 px-2 rounded-xl font-bold text-sm bg-emerald-100 hover:bg-emerald-200 text-emerald-800 border-2 border-emerald-300">
+                                    ☁️ 안 누름 (약함)
+                                </button>
+                                <button onclick="setPressurePreset(45)" class="btn-3d py-2.5 px-2 rounded-xl font-bold text-sm bg-blue-100 hover:bg-blue-200 text-blue-800 border-2 border-blue-300">
+                                    🖐️ 보통 누름
+                                </button>
+                                <button onclick="setPressurePreset(95)" class="btn-3d py-2.5 px-2 rounded-xl font-bold text-sm bg-rose-100 hover:bg-rose-200 text-rose-800 border-2 border-rose-300">
+                                    💪 꾹! 세게 누름
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VACUUM CONTROLS (Shown in 'vacuum' mode - NEW!) -->
+                    <div id="vacuumControls" class="hidden flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-jua text-xl sm:text-2xl text-slate-800 flex items-center gap-2">
+                                <span>💨</span> 용기 안 공기 빼기 (압력 낮추기)
+                            </h2>
+                            <span id="vacuumLevelBadge" class="px-3.5 py-1 rounded-full font-black text-sm bg-purple-100 text-purple-800">
+                                공기 안 뺌 (보통 압력)
+                            </span>
+                        </div>
+
+                        <!-- Slider Box -->
+                        <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200">
+                            <div class="flex justify-between text-sm font-black mb-2">
+                                <span class="text-slate-600">🫙 공기 안 뺌 (보통)</span>
+                                <span class="text-purple-600">💨 조금 뺌</span>
+                                <span class="text-fuchsia-600">🚀 많이 빼기! (압력 낮음)</span>
+                            </div>
+                            <input id="vacuumSlider" type="range" min="0" max="100" value="0" 
+                                class="kid-slider vacuum-slider bg-gradient-to-r from-slate-300 via-purple-400 to-fuchsia-500"
+                                oninput="handleVacuumChange(this.value)">
+                            
+                            <!-- Quick Preset Buttons -->
+                            <div class="grid grid-cols-3 gap-2 mt-4">
+                                <button onclick="setVacuumPreset(0)" class="btn-3d py-2.5 px-2 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300">
+                                    🔄 원래대로 (안 뺌)
+                                </button>
+                                <button onclick="setVacuumPreset(50)" class="btn-3d py-2.5 px-2 rounded-xl font-bold text-sm bg-purple-100 hover:bg-purple-200 text-purple-800 border-2 border-purple-300">
+                                    💨 공기 조금 빼기
+                                </button>
+                                <button onclick="setVacuumPreset(95)" class="btn-3d py-2.5 px-2 rounded-xl font-bold text-sm bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-800 border-2 border-fuchsia-300">
+                                    🚀 공기 많이 빼기!
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TEMPERATURE CONTROLS (Shown in 'temp' mode) -->
+                    <div id="tempControls" class="hidden flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-jua text-xl sm:text-2xl text-slate-800 flex items-center gap-2">
+                                <span>🌡️</span> 물의 온도 조절하기
+                            </h2>
+                            <span id="tempLevelBadge" class="px-3.5 py-1 rounded-full font-black text-sm bg-amber-100 text-amber-800">
+                                미지근한 물 (25°C)
+                            </span>
+                        </div>
+
+                        <!-- Slider Box -->
+                        <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200">
+                            <div class="flex justify-between text-sm font-black mb-2">
+                                <span class="text-sky-600">🧊 차가운 얼음물</span>
+                                <span class="text-amber-600">💧 실온 물</span>
+                                <span class="text-red-600">🔥 따뜻한 물</span>
+                            </div>
+                            <input id="tempSlider" type="range" min="0" max="100" value="40" 
+                                class="kid-slider temp-slider bg-gradient-to-r from-sky-400 via-amber-300 to-red-500"
+                                oninput="handleTempChange(this.value)">
+                            
+                            <!-- Quick Preset Buttons -->
+                            <div class="grid grid-cols-3 gap-2 mt-4">
+                                <button onclick="setTempPreset(5)" class="btn-3d py-2.5 px-2 rounded-xl font-bold text-sm bg-sky-100 hover:bg-sky-200 text-sky-800 border-2 border-sky-300">
+                                    🧊 얼음물 (5°C)
+                                </button>
+                                <button onclick="setTempPreset(40)" class="btn-3d py-2.5 px-2 rounded-xl font-bold text-sm bg-amber-100 hover:bg-amber-200 text-amber-800 border-2 border-amber-300">
+                                    💧 실온 (25°C)
+                                </button>
+                                <button onclick="setTempPreset(95)" class="btn-3d py-2.5 px-2 rounded-xl font-bold text-sm bg-red-100 hover:bg-red-200 text-red-800 border-2 border-red-300">
+                                    🔥 따뜻한 물 (70°C)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Real-Time Measurement Gauges -->
+                    <div class="bg-slate-800 text-white p-4 rounded-2xl flex flex-col gap-3">
+                        <div class="text-xs font-bold text-slate-300 flex items-center justify-between">
+                            <span>📊 한눈에 보는 변화 그래프</span>
+                            <span id="particleSpeedTag" class="text-sky-300">알갱이 빠르기: 보통</span>
+                        </div>
+
+                        <!-- Bar 1: Cause (Pressure or Temp) -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span id="causeLabel">👇 누르는 힘 (압력)</span>
+                                <span id="causeValueText" class="text-amber-300">보통 (30%)</span>
+                            </div>
+                            <div class="w-full h-4 bg-slate-700 rounded-full overflow-hidden">
+                                <div id="causeBar" class="h-full bg-gradient-to-r from-amber-400 to-rose-500 rounded-full transition-all duration-150" style="width: 30%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Bar 2: Effect (Gas Volume) -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-1">
+                                <span id="effectLabel">💨 기체의 부피 (차지하는 공간)</span>
+                                <span id="effectValueText" class="text-sky-300 font-black">49 mL</span>
+                            </div>
+                            <div class="w-full h-5 bg-slate-700 rounded-full overflow-hidden border border-slate-600">
+                                <div id="effectBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-150" style="width: 78%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Self-Check Mini Mission Card (Hint-first feedback) -->
+                <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl border-4 border-amber-300 shadow-md p-5 flex flex-col gap-3 relative">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-2xl">🕵️</span>
+                            <h3 class="font-jua text-xl text-amber-900">스스로 확인 퀴즈!</h3>
+                        </div>
+                        <span id="quizProgressText" class="text-xs font-black bg-amber-200 text-amber-900 px-2.5 py-1 rounded-full">
+                            질문 1 / 2
+                        </span>
+                    </div>
+
+                    <!-- Question Box -->
+                    <div class="bg-white p-4 rounded-2xl border-2 border-amber-200 shadow-inner">
+                        <p id="quizQuestion" class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">
+                            주사기 피스톤을 <span class="text-rose-600 underline decoration-wavy">세게 누르면</span>, 주사기 안 기체의 부피(크기)는 어떻게 될까요?
+                        </p>
+
+                        <!-- Answer Option Buttons -->
+                        <div id="quizOptions" class="grid grid-cols-2 gap-3 mt-3.5">
+                            <button onclick="checkQuizAnswer('bigger')" class="btn-3d py-3 px-4 rounded-2xl font-jua text-lg bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 flex items-center justify-center gap-2">
+                                <span>🎈</span> 점점 커진다
+                            </button>
+                            <button onclick="checkQuizAnswer('smaller')" class="btn-3d py-3 px-4 rounded-2xl font-jua text-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border-2 border-indigo-300 flex items-center justify-center gap-2">
+                                <span>🤏</span> 점점 작아진다
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hint / Success Feedback Box (Hidden until clicked) -->
+                    <div id="quizFeedbackBox" class="hidden rounded-2xl p-3.5 border-2 text-sm sm:text-base font-bold animate-pop">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Summary -->
+    <footer class="max-w-6xl w-full mx-auto px-4 mt-6">
+        <div class="bg-white rounded-2xl border-2 border-sky-100 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-500 font-bold">
+            <div>💡 <strong>오늘의 핵심:</strong> 기체는 누르는 힘(압력)과 온도에 따라 차지하는 공간(부피)이 변해요!</div>
+            <div>초등학교 4학년 과학 탐구 웹앱</div>
+        </div>
+    </footer>
+
+    <script>
+        /* ==========================================
+         * 1. STATE & CONFIGURATION
+         * ========================================== */
+        const state = {
+            mode: 'pressure', // 'pressure', 'vacuum', or 'temp'
+            showParticles: true,
+            soundEnabled: true,
+            
+            // Simulation Values (0 to 100)
+            pressureVal: 30,      // 0 (weak) -> 100 (strong)
+            displayPressure: 30,  // smoothed for animation
+
+            vacuumVal: 0,         // 0 (normal air) -> 100 (air pumped out / low pressure)
+            displayVacuum: 0,     // smoothed for animation
+            pumpAnimPhase: 0,     // visual pump animation counter
+            
+            tempVal: 40,          // 0 (cold 5°C) -> 100 (hot 70°C)
+            displayTemp: 40,      // smoothed for animation
+
+            // Particles array for canvas
+            particles: [],
+            outerParticles: [],   // Container air particles for vacuum experiment
+            bubbles: [],
+
+            // Quiz State per tab (2 questions per tab)
+            quizStep: {
+                pressure: 0, // 0: Q1, 1: Q2, 2: Completed
+                vacuum: 0,
+                temp: 0
+            }
+        };
+
+        const quizzes = {
+            pressure: [
+                {
+                    q: '주사기 피스톤을 <span class="text-rose-600 font-black underline">세게 누르면</span>, 주사기 안 기체의 부피(크기)는 어떻게 될까요?',
+                    options: [
+                        { id: 'bigger', icon: '🎈', label: '점점 커진다' },
+                        { id: 'smaller', icon: '🤏', label: '점점 작아진다' }
+                    ],
+                    correct: 'smaller',
+                    hint: '💡 <strong>힌트!</strong> 아직 정답을 알려주지 않을게요! 위 슬라이더를 오른쪽 끝(<span class="text-rose-600">💪 세게 누르기</span>)까지 쭉 밀고, 주사기 눈금과 마시멜로 크기가 어떻게 변하는지 다시 관찰해 볼까요?',
+                    explain: '🎉 <strong>정답이에요!</strong> 누르는 힘(압력)이 세지면 기체의 부피는 <strong>작아집니다!</strong>'
+                },
+                {
+                    q: '반대로 피스톤을 누르던 힘을 <span class="text-emerald-600 font-black underline">약하게 하면</span>, 기체의 부피는 어떻게 될까요?',
+                    options: [
+                        { id: 'bigger', icon: '🎈', label: '점점 커진다' },
+                        { id: 'smaller', icon: '🤏', label: '점점 작아진다' }
+                    ],
+                    correct: 'bigger',
+                    hint: '💡 <strong>힌트!</strong> 직접 실험해서 찾아볼까요? 슬라이더를 왼쪽 끝(<span class="text-emerald-600">☁️ 약하게</span>)으로 옮기고 주사기 안 공간이 넓어지는지 좁아지는지 확인해 보세요!',
+                    explain: '🌟 <strong>완벽해요!</strong> 누르는 힘을 약하게 하면 기체의 부피는 다시 <strong>커집니다!</strong>'
+                }
+            ],
+            vacuum: [
+                {
+                    q: '공기를 빼는 장치에서 공기를 점점 빼내어 풍선 주변의 <span class="text-purple-600 font-black underline">누르는 힘(압력)이 낮아지면</span>, 고무풍선의 크기는 어떻게 될까요?',
+                    options: [
+                        { id: 'bigger', icon: '🎈', label: '빵빵하게 커진다' },
+                        { id: 'smaller', icon: '🤏', label: '작게 오므라든다' }
+                    ],
+                    correct: 'bigger',
+                    hint: '💡 <strong>힌트!</strong> 위 슬라이더를 오른쪽(<span class="text-fuchsia-600">🚀 공기 많이 빼기!</span>)으로 끝까지 밀어 보세요! 용기 안 파란 공기 알갱이가 빠져나가면 풍선이 어떻게 변하는지 눈으로 확인해 볼까요?',
+                    explain: '🎉 <strong>딩동댕!</strong> 용기 안의 공기를 빼내면 바깥에서 풍선을 누르는 힘(압력)이 약해져서 고무풍선 속 기체의 부피가 <strong>크게 부풀어 오릅니다!</strong>'
+                },
+                {
+                    q: '높은 산에 올라가거나 비행기를 타면 과자 봉지가 빵빵하게 부풀어 올라요. 왜 그럴까요?',
+                    options: [
+                        { id: 'low_pressure', icon: '⛰️', label: '주변 압력이 낮아져서' },
+                        { id: 'more_snack', icon: '🍪', label: '과자 개수가 늘어나서' }
+                    ],
+                    correct: 'low_pressure',
+                    hint: '💡 <strong>힌트!</strong> 방금 실험한 공기를 빼는 장치를 떠올려 보세요! 높은 곳으로 올라가면 공기가 적어져서 봉지 바깥에서 누르는 힘(압력)이 약해져요. 다시 한번 골라 볼까요?',
+                    explain: '🌟 <strong>최고예요!</strong> 높은 산이나 하늘 위는 주변 압력이 낮아져서, 감압 용기 속 고무풍선처럼 과자 봉지 속 기체의 부피가 <strong>커지기 때문</strong>이에요!'
+                }
+            ],
+            temp: [
+                {
+                    q: '플라스크를 <span class="text-red-600 font-black underline">따뜻한 물</span>에 넣어서 온도가 높아지면, 기체의 부피(풍선 크기)는 어떻게 될까요?',
+                    options: [
+                        { id: 'bigger', icon: '🎈', label: '점점 커진다' },
+                        { id: 'smaller', icon: '🤏', label: '점점 작아진다' }
+                    ],
+                    correct: 'bigger',
+                    hint: '💡 <strong>힌트!</strong> 스스로 찾아볼 수 있어요! 온도 슬라이더를 오른쪽(<span class="text-red-600">🔥 따뜻한 물</span>)으로 움직여 보고, 삼각 플라스크 위 노란 풍선이 어떻게 변하는지 살펴보세요!',
+                    explain: '🎉 <strong>딩동댕!</strong> 온도가 높아지면 기체 알갱이들이 활발하게 움직여서 기체의 부피가 <strong>커집니다!</strong>'
+                },
+                {
+                    q: '플라스크를 <span class="text-sky-600 font-black underline">차가운 얼음물</span>에 넣어서 온도가 낮아지면, 기체의 부피는 어떻게 될까요?',
+                    options: [
+                        { id: 'bigger', icon: '🎈', label: '점점 커진다' },
+                        { id: 'smaller', icon: '🤏', label: '점점 작아진다' }
+                    ],
+                    correct: 'smaller',
+                    hint: '💡 <strong>힌트!</strong> 온도 슬라이더를 왼쪽(<span class="text-sky-600">🧊 얼음물</span>)으로 끝까지 옮겨 보세요! 풍선의 크기가 커졌나요, 작아졌나요?',
+                    explain: '🌟 <strong>최고예요!</strong> 온도가 낮아지면 기체의 부피는 <strong>작아집니다!</strong> 겨울에 축구공이 쭈글쭈글해지는 이유도 바로 이 때문이에요.'
+                }
+            ]
+        };
+
+        /* ==========================================
+         * 2. WEB AUDIO API SOUND EFFECTS
+         * ========================================== */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } else if (type === 'hint') {
+                    // Gentle curious two-tone
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(380, now);
+                    osc.frequency.setValueAtTime(320, now + 0.12);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                } else if (type === 'correct') {
+                    // Cheerful arpeggio
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + idx * 0.07);
+                        g.gain.setValueAtTime(0.15, now + idx * 0.07);
+                        g.gain.exponentialRampToValueAtTime(0.008, now + idx * 0.07 + 0.22);
+                        o.start(now + idx * 0.07);
+                        o.stop(now + idx * 0.07 + 0.22);
+                    });
+                }
+            } catch (e) {
+                // Ignore audio errors
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const text = document.getElementById('soundText');
+            const btn = document.getElementById('toggleSoundBtn');
+            if (state.soundEnabled) {
+                icon.textContent = '🔊';
+                text.textContent = '소리 켜짐';
+                btn.className = 'btn-3d flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-amber-100 text-amber-800 border-2 border-amber-300';
+                playSound('click');
+            } else {
+                icon.textContent = '🔇';
+                text.textContent = '소리 꺼짐';
+                btn.className = 'btn-3d flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-slate-200 text-slate-600 border-2 border-slate-300';
+            }
+        }
+
+        function toggleParticles() {
+            playSound('click');
+            state.showParticles = !state.showParticles;
+            const text = document.getElementById('particleText');
+            const btn = document.getElementById('toggleParticlesBtn');
+            if (state.showParticles) {
+                text.textContent = '기체 알갱이 돋보기: 켜짐';
+                btn.className = 'btn-3d flex items-center gap-2 px-4 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-indigo-500 text-white border-2 border-indigo-600';
+            } else {
+                text.textContent = '기체 알갱이 돋보기: 꺼짐';
+                btn.className = 'btn-3d flex items-center gap-2 px-4 py-2.5 rounded-2xl font-bold text-sm sm:text-base bg-slate-200 text-slate-700 border-2 border-slate-300';
+            }
+        }
+
+        /* ==========================================
+         * 3. MODE & SLIDER HANDLERS
+         * ========================================== */
+        function switchMode(newMode) {
+            playSound('click');
+            state.mode = newMode;
+
+            const tabPressure = document.getElementById('tabPressure');
+            const tabVacuum = document.getElementById('tabVacuum');
+            const tabTemp = document.getElementById('tabTemp');
+
+            const pressureControls = document.getElementById('pressureControls');
+            const vacuumControls = document.getElementById('vacuumControls');
+            const tempControls = document.getElementById('tempControls');
+
+            const simTitleBadge = document.getElementById('simTitleBadge');
+            const simLegendBadge = document.getElementById('simLegendBadge');
+
+            // Reset tab styles
+            const inactiveTabClass = 'btn-3d py-3.5 px-4 rounded-3xl font-jua text-lg sm:text-xl flex items-center justify-start gap-3 border-4 transition-all bg-white text-slate-600 border-slate-200';
+            tabPressure.className = inactiveTabClass + ' hover:bg-blue-50';
+            tabVacuum.className = inactiveTabClass + ' hover:bg-purple-50';
+            tabTemp.className = inactiveTabClass + ' hover:bg-orange-50';
+
+            document.getElementById('tabPressureSub').className = 'text-xs font-sans font-bold text-slate-400';
+            document.getElementById('tabVacuumSub').className = 'text-xs font-sans font-bold text-slate-400';
+            document.getElementById('tabTempSub').className = 'text-xs font-sans font-bold text-slate-400';
+
+            pressureControls.classList.add('hidden');
+            pressureControls.classList.remove('flex');
+            vacuumControls.classList.add('hidden');
+            vacuumControls.classList.remove('flex');
+            tempControls.classList.add('hidden');
+            tempControls.classList.remove('flex');
+
+            if (newMode === 'pressure') {
+                tabPressure.className = 'btn-3d py-3.5 px-4 rounded-3xl font-jua text-lg sm:text-xl flex items-center justify-start gap-3 border-4 transition-all bg-blue-500 text-white border-blue-600 shadow-lg';
+                document.getElementById('tabPressureSub').className = 'text-xs font-sans font-bold text-blue-100';
+
+                pressureControls.classList.remove('hidden');
+                pressureControls.classList.add('flex');
+
+                simTitleBadge.className = 'bg-blue-100 text-blue-800 font-jua text-lg px-4 py-1.5 rounded-2xl flex items-center gap-2';
+                simTitleBadge.innerHTML = '<span>💉</span><span>주사기 피스톤 실험 (입구를 손끝으로 막음)</span>';
+                simLegendBadge.innerHTML = '<span class="inline-block w-3 h-3 rounded-full bg-sky-500"></span><span>파란 공 = 공기(기체) 알갱이</span>';
+
+                handlePressureChange(state.pressureVal, true);
+            } else if (newMode === 'vacuum') {
+                tabVacuum.className = 'btn-3d py-3.5 px-4 rounded-3xl font-jua text-lg sm:text-xl flex items-center justify-start gap-3 border-4 transition-all bg-purple-600 text-white border-purple-700 shadow-lg';
+                document.getElementById('tabVacuumSub').className = 'text-xs font-sans font-bold text-purple-100';
+
+                vacuumControls.classList.remove('hidden');
+                vacuumControls.classList.add('flex');
+
+                simTitleBadge.className = 'bg-purple-100 text-purple-900 font-jua text-lg px-4 py-1.5 rounded-2xl flex items-center gap-2';
+                simTitleBadge.innerHTML = '<span>🫙</span><span>공기 빼는 장치(감압 용기) 속 고무풍선 실험</span>';
+                simLegendBadge.innerHTML = '<span class="inline-block w-3 h-3 rounded-full bg-orange-500"></span><span>풍선 안 기체</span> <span class="inline-block w-3 h-3 rounded-full bg-sky-500 ml-1"></span><span>용기 안 공기</span>';
+
+                handleVacuumChange(state.vacuumVal, true);
+            } else {
+                tabTemp.className = 'btn-3d py-3.5 px-4 rounded-3xl font-jua text-lg sm:text-xl flex items-center justify-start gap-3 border-4 transition-all bg-orange-500 text-white border-orange-600 shadow-lg';
+                document.getElementById('tabTempSub').className = 'text-xs font-sans font-bold text-orange-100';
+
+                tempControls.classList.remove('hidden');
+                tempControls.classList.add('flex');
+
+                simTitleBadge.className = 'bg-orange-100 text-orange-800 font-jua text-lg px-4 py-1.5 rounded-2xl flex items-center gap-2';
+                simTitleBadge.innerHTML = '<span>🎈</span><span>삼각 플라스크와 고무풍선 온도 실험</span>';
+                simLegendBadge.innerHTML = '<span class="inline-block w-3 h-3 rounded-full bg-sky-500"></span><span>파란 공 = 공기(기체) 알갱이</span>';
+
+                handleTempChange(state.tempVal, true);
+            }
+
+            initParticles();
+            renderQuiz();
+        }
+
+        function setPressurePreset(val) {
+            playSound('click');
+            const slider = document.getElementById('pressureSlider');
+            slider.value = val;
+            handlePressureChange(val);
+        }
+
+        function setVacuumPreset(val) {
+            playSound('click');
+            const slider = document.getElementById('vacuumSlider');
+            slider.value = val;
+            handleVacuumChange(val);
+        }
+
+        function setTempPreset(val) {
+            playSound('click');
+            const slider = document.getElementById('tempSlider');
+            slider.value = val;
+            handleTempChange(val);
+        }
+
+        function resetCurrentLab() {
+            playSound('click');
+            if (state.mode === 'pressure') {
+                setPressurePreset(30);
+            } else if (state.mode === 'vacuum') {
+                setVacuumPreset(0);
+            } else {
+                setTempPreset(40);
+            }
+            document.getElementById('quizFeedbackBox').classList.add('hidden');
+        }
+
+        function handlePressureChange(val, silent = false) {
+            const p = parseInt(val, 10);
+            state.pressureVal = p;
+
+            // Volume calculation: 0 pressure -> 60mL, 100 pressure -> 20mL
+            const volumeML = Math.round(60 - (p * 0.4));
+            const volumePercent = Math.round((volumeML / 60) * 100);
+
+            // Badge & Gauges
+            const badge = document.getElementById('pressureLevelBadge');
+            const feedbackBox = document.getElementById('liveFeedbackBox');
+            const feedbackEmoji = document.getElementById('feedbackEmoji');
+            const feedbackMsg = document.getElementById('feedbackMessage');
+
+            if (p < 25) {
+                badge.textContent = '☁️ 약한 힘';
+                badge.className = 'px-3.5 py-1 rounded-full font-black text-sm bg-emerald-100 text-emerald-800';
+                feedbackEmoji.textContent = '😊';
+                feedbackBox.className = 'mt-3 bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 flex items-center gap-3.5 transition-colors duration-300';
+                feedbackMsg.innerHTML = `누르는 힘을 <strong class="text-emerald-700">약하게</strong> 했더니, 기체의 부피가 <strong class="text-emerald-700">${volumeML}mL로 커지고</strong> 마시멜로도 통통해졌어요!`;
+            } else if (p <= 65) {
+                badge.textContent = '🖐️ 보통 힘';
+                badge.className = 'px-3.5 py-1 rounded-full font-black text-sm bg-blue-100 text-blue-800';
+                feedbackEmoji.textContent = '👀';
+                feedbackBox.className = 'mt-3 bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 flex items-center gap-3.5 transition-colors duration-300';
+                feedbackMsg.innerHTML = `피스톤을 <strong class="text-blue-700">보통 힘</strong>으로 누르고 있어요. 주사기 안 기체의 부피는 <strong class="text-blue-700">${volumeML}mL</strong>예요.`;
+            } else {
+                badge.textContent = '💪 강한 힘!';
+                badge.className = 'px-3.5 py-1 rounded-full font-black text-sm bg-rose-100 text-rose-800';
+                feedbackEmoji.textContent = '😮';
+                feedbackBox.className = 'mt-3 bg-rose-50 border-2 border-rose-200 rounded-2xl p-3.5 flex items-center gap-3.5 transition-colors duration-300';
+                feedbackMsg.innerHTML = `피스톤을 <strong class="text-rose-600">세게 꾹!</strong> 눌렀더니, 기체 알갱이들이 좁은 곳에 모이며 부피가 <strong class="text-rose-600">${volumeML}mL로 작아졌어요!</strong>`;
+            }
+
+            // Update Bars
+            document.getElementById('causeLabel').textContent = '👇 누르는 힘 (압력)';
+            document.getElementById('causeValueText').textContent = p < 25 ? `약함 (${p}%)` : (p <= 65 ? `보통 (${p}%)` : `강함 (${p}%)`);
+            document.getElementById('causeBar').style.width = `${Math.max(8, p)}%`;
+
+            document.getElementById('effectLabel').textContent = '💨 주사기 안 기체의 부피';
+            document.getElementById('effectValueText').textContent = `${volumeML} mL`;
+            document.getElementById('effectBar').style.width = `${volumePercent}%`;
+
+            document.getElementById('particleSpeedTag').textContent = p > 65 ? '알갱이 간격: 좁고 북적북적함' : '알갱이 간격: 여유로움';
+        }
+
+        function handleVacuumChange(val, silent = false) {
+            const v = parseInt(val, 10);
+            if (v > state.vacuumVal) {
+                state.pumpAnimPhase = 15; // trigger pump exhaust visual
+            }
+            state.vacuumVal = v;
+
+            // External pressure drops from 100% down to 15% as air is removed
+            const surroundingPressure = Math.round(100 - v * 0.85);
+            // Balloon volume grows from 40% up to 100%
+            const balloonVolumePercent = Math.round(40 + v * 0.6);
+
+            const badge = document.getElementById('vacuumLevelBadge');
+            const feedbackBox = document.getElementById('liveFeedbackBox');
+            const feedbackEmoji = document.getElementById('feedbackEmoji');
+            const feedbackMsg = document.getElementById('feedbackMessage');
+
+            if (v < 20) {
+                badge.textContent = '🫙 공기 안 뺌 (보통 압력)';
+                badge.className = 'px-3.5 py-1 rounded-full font-black text-sm bg-slate-200 text-slate-800';
+                feedbackEmoji.textContent = '🙂';
+                feedbackBox.className = 'mt-3 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 flex items-center gap-3.5 transition-colors duration-300';
+                feedbackMsg.innerHTML = `아직 용기 안의 공기를 빼지 않았어요. 바깥 공기 알갱이(파란색)들이 풍선을 <strong class="text-slate-700">보통 힘(압력)</strong>으로 누르고 있어요.`;
+            } else if (v <= 65) {
+                badge.textContent = '💨 공기 조금 뺌 (압력 낮아짐)';
+                badge.className = 'px-3.5 py-1 rounded-full font-black text-sm bg-purple-100 text-purple-800';
+                feedbackEmoji.textContent = '😮';
+                feedbackBox.className = 'mt-3 bg-purple-50 border-2 border-purple-200 rounded-2xl p-3.5 flex items-center gap-3.5 transition-colors duration-300';
+                feedbackMsg.innerHTML = `펌프로 용기 안 공기를 빼내니 바깥에서 풍선을 누르는 힘(압력)이 <strong class="text-purple-700">약해져서</strong>, 고무풍선이 <strong class="text-purple-700">점점 부풀어 올라요!</strong>`;
+            } else {
+                badge.textContent = '🚀 공기 많이 뺌! (압력 매우 낮음)';
+                badge.className = 'px-3.5 py-1 rounded-full font-black text-sm bg-fuchsia-100 text-fuchsia-800';
+                feedbackEmoji.textContent = '🤩';
+                feedbackBox.className = 'mt-3 bg-fuchsia-50 border-2 border-fuchsia-300 rounded-2xl p-3.5 flex items-center gap-3.5 transition-colors duration-300';
+                feedbackMsg.innerHTML = `용기 안 공기를 <strong class="text-fuchsia-700">많이 빼내어 압력이 낮아지니까</strong>, 풍선 속 기체 알갱이(주황색)들이 공간을 넓히며 <strong class="text-fuchsia-700">풍선이 엄청 크게 부풀었어요!</strong>`;
+            }
+
+            // Update Bars
+            document.getElementById('causeLabel').textContent = '🫙 풍선 주변의 누르는 힘 (용기 안 압력)';
+            document.getElementById('causeValueText').textContent = v < 20 ? `보통 압력 (${surroundingPressure}%)` : (v <= 65 ? `낮아짐 (${surroundingPressure}%)` : `매우 낮음 (${surroundingPressure}%)`);
+            document.getElementById('causeBar').style.width = `${surroundingPressure}%`;
+
+            document.getElementById('effectLabel').textContent = '🎈 고무풍선 속 기체의 부피';
+            document.getElementById('effectValueText').textContent = v < 20 ? '처음 크기' : (v <= 65 ? '점점 커짐!' : '크게 부풀어 오름!!');
+            document.getElementById('effectBar').style.width = `${balloonVolumePercent}%`;
+
+            const activeOuterCount = Math.max(2, Math.round(24 * (1 - v / 115)));
+            document.getElementById('particleSpeedTag').textContent = `용기 안 공기 알갱이: ${activeOuterCount}개 / 풍선 안: 16개(일정)`;
+        }
+
+        function handleTempChange(val, silent = false) {
+            const t = parseInt(val, 10);
+            state.tempVal = t;
+
+            // Convert 0..100 slider to 5°C .. 70°C
+            const tempC = Math.round(5 + (t * 0.65));
+            // Volume relative percentage
+            const volumePercent = Math.round(30 + (t * 0.7));
+
+            const badge = document.getElementById('tempLevelBadge');
+            const feedbackBox = document.getElementById('liveFeedbackBox');
+            const feedbackEmoji = document.getElementById('feedbackEmoji');
+            const feedbackMsg = document.getElementById('feedbackMessage');
+
+            if (t < 25) {
+                badge.textContent = `🧊 차가운 물 (${tempC}°C)`;
+                badge.className = 'px-3.5 py-1 rounded-full font-black text-sm bg-sky-100 text-sky-800';
+                feedbackEmoji.textContent = '🥶';
+                feedbackBox.className = 'mt-3 bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 flex items-center gap-3.5 transition-colors duration-300';
+                feedbackMsg.innerHTML = `얼음물에서 온도가 <strong class="text-sky-700">낮아지니까</strong>, 기체 알갱이가 천천히 움직이고 기체의 부피가 <strong class="text-sky-700">작아져서 풍선이 쪼그라들었어요!</strong>`;
+            } else if (t <= 65) {
+                badge.textContent = `💧 미지근한 물 (${tempC}°C)`;
+                badge.className = 'px-3.5 py-1 rounded-full font-black text-sm bg-amber-100 text-amber-800';
+                feedbackEmoji.textContent = '🙂';
+                feedbackBox.className = 'mt-3 bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 flex items-center gap-3.5 transition-colors duration-300';
+                feedbackMsg.innerHTML = `실온의 물(<strong class="text-amber-700">${tempC}°C</strong>)에 플라스크가 들어 있어요. 온도를 높여 보거나 낮추어 볼까요?`;
+            } else {
+                badge.textContent = `🔥 따뜻한 물 (${tempC}°C)`;
+                badge.className = 'px-3.5 py-1 rounded-full font-black text-sm bg-red-100 text-red-800';
+                feedbackEmoji.textContent = '🤩';
+                feedbackBox.className = 'mt-3 bg-orange-50 border-2 border-orange-200 rounded-2xl p-3.5 flex items-center gap-3.5 transition-colors duration-300';
+                feedbackMsg.innerHTML = `따뜻한 물에서 온도가 <strong class="text-red-600">높아지니까</strong>, 기체 알갱이가 빠르게 움직이며 기체의 부피가 <strong class="text-red-600">커져서 풍선이 빵빵해졌어요!</strong>`;
+            }
+
+            // Update Bars
+            document.getElementById('causeLabel').textContent = '🌡️ 물의 온도';
+            document.getElementById('causeValueText').textContent = `${tempC} °C`;
+            document.getElementById('causeBar').style.width = `${Math.max(8, t)}%`;
+
+            document.getElementById('effectLabel').textContent = '🎈 기체의 부피 (풍선 크기)';
+            document.getElementById('effectValueText').textContent = t < 25 ? '작아짐 (쪼그라듦)' : (t <= 65 ? '보통 크기' : '커짐 (빵빵함!)');
+            document.getElementById('effectBar').style.width = `${volumePercent}%`;
+
+            document.getElementById('particleSpeedTag').textContent = t < 25 ? '알갱이 빠르기: 느릿느릿 🐢' : (t <= 65 ? '알갱이 빠르기: 보통 🚶' : '알갱이 빠르기: 쌩쌩 빠름! 🚀');
+        }
+
+        /* ==========================================
+         * 4. SELF-CHECK QUIZ (HINT-FIRST LOGIC)
+         * ========================================== */
+        function renderQuiz() {
+            const mode = state.mode;
+            const step = state.quizStep[mode];
+            const modeQuizzes = quizzes[mode];
+
+            const progressText = document.getElementById('quizProgressText');
+            const questionEl = document.getElementById('quizQuestion');
+            const optionsEl = document.getElementById('quizOptions');
+            const feedbackBox = document.getElementById('quizFeedbackBox');
+
+            feedbackBox.classList.add('hidden');
+
+            if (step >= modeQuizzes.length) {
+                progressText.textContent = '🎉 미션 완료!';
+                if (mode === 'pressure') {
+                    questionEl.innerHTML = '👏 <strong>실험 1 완벽 마스터!</strong><br>누르는 힘이 세지면 기체의 부피는 작아지고, 누르는 힘이 약해지면 부피는 커져요!';
+                } else if (mode === 'vacuum') {
+                    questionEl.innerHTML = '👏 <strong>실험 2 완벽 마스터!</strong><br>공기를 빼는 장치로 주변 압력을 낮추면 고무풍선 속 기체의 부피가 크게 커져요!';
+                } else {
+                    questionEl.innerHTML = '👏 <strong>실험 3 완벽 마스터!</strong><br>온도가 높아지면 기체의 부피는 커지고, 온도가 낮아지면 부피는 작아져요!';
+                }
+                
+                optionsEl.innerHTML = `
+                    <button onclick="resetQuizForMode()" class="col-span-2 btn-3d py-2.5 px-4 rounded-2xl font-bold text-sm bg-amber-200 hover:bg-amber-300 text-amber-900 border-2 border-amber-400">
+                        🔄 퀴즈 다시 풀어보기
+                    </button>
+                `;
+                return;
+            }
+
+            progressText.textContent = `질문 ${step + 1} / ${modeQuizzes.length}`;
+            const currentQ = modeQuizzes[step];
+            questionEl.innerHTML = currentQ.q;
+
+            optionsEl.innerHTML = currentQ.options.map((opt, idx) => {
+                const btnStyle = idx === 0 
+                    ? 'bg-sky-100 hover:bg-sky-200 text-sky-900 border-sky-300' 
+                    : 'bg-indigo-100 hover:bg-indigo-200 text-indigo-900 border-indigo-300';
+                return `
+                    <button onclick="checkQuizAnswer('${opt.id}')" class="btn-3d py-3 px-3 rounded-2xl font-jua text-base sm:text-lg ${btnStyle} border-2 flex items-center justify-center gap-1.5">
+                        <span>${opt.icon}</span> <span>${opt.label}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function checkQuizAnswer(choice) {
+            const mode = state.mode;
+            const step = state.quizStep[mode];
+            const currentQ = quizzes[mode][step];
+            const feedbackBox = document.getElementById('quizFeedbackBox');
+
+            feedbackBox.classList.remove('hidden');
+
+            if (choice === currentQ.correct) {
+                playSound('correct');
+                feedbackBox.className = 'rounded-2xl p-3.5 border-2 bg-emerald-100 border-emerald-400 text-emerald-950 text-sm sm:text-base font-bold animate-pop';
+                
+                const isLast = (step + 1) >= quizzes[mode].length;
+                feedbackBox.innerHTML = `
+                    <div>${currentQ.explain}</div>
+                    <button onclick="advanceQuiz()" class="mt-2.5 w-full btn-3d py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-jua text-base">
+                        ${isLast ? '🏆 완료 도장 받기!' : '다음 질문으로 가기 👉'}
+                    </button>
+                `;
+            } else {
+                // CRITICAL RULE: Give a friendly hint first instead of giving away the answer!
+                playSound('hint');
+                feedbackBox.className = 'rounded-2xl p-3.5 border-2 bg-amber-100 border-amber-400 text-amber-950 text-sm sm:text-base font-bold animate-pop';
+                feedbackBox.innerHTML = `
+                    <div class="leading-relaxed">${currentQ.hint}</div>
+                `;
+            }
+        }
+
+        function advanceQuiz() {
+            playSound('click');
+            const mode = state.mode;
+            state.quizStep[mode]++;
+
+            if (state.quizStep.pressure >= 2) {
+                document.getElementById('badgePressure').classList.remove('hidden');
+            }
+            if (state.quizStep.vacuum >= 2) {
+                document.getElementById('badgeVacuum').classList.remove('hidden');
+            }
+            if (state.quizStep.temp >= 2) {
+                document.getElementById('badgeTemp').classList.remove('hidden');
+            }
+            renderQuiz();
+        }
+
+        function resetQuizForMode() {
+            playSound('click');
+            state.quizStep[state.mode] = 0;
+            renderQuiz();
+        }
+
+        /* ==========================================
+         * 5. HTML5 CANVAS SIMULATION ENGINE
+         * ========================================== */
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        function initParticles() {
+            state.particles = [];
+            const count = 26;
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                state.particles.push({
+                    rx: 0.15 + Math.random() * 0.7, // Normalized relative position (0..1)
+                    ry: 0.15 + Math.random() * 0.7,
+                    vx: Math.cos(angle) * 0.012,
+                    vy: Math.sin(angle) * 0.012,
+                    radius: 5.5,
+                    color: i % 3 === 0 ? '#38bdf8' : (i % 3 === 1 ? '#60a5fa' : '#818cf8')
+                });
+            }
+
+            // Outer container air particles for Vacuum Chamber experiment
+            state.outerParticles = [];
+            for (let i = 0; i < 24; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                state.outerParticles.push({
+                    rx: 0.08 + Math.random() * 0.84,
+                    ry: 0.08 + Math.random() * 0.84,
+                    vx: Math.cos(angle) * 0.009,
+                    vy: Math.sin(angle) * 0.009,
+                    radius: 5
+                });
+            }
+
+            state.bubbles = [];
+            for (let i = 0; i < 12; i++) {
+                state.bubbles.push({
+                    xOff: (Math.random() - 0.5) * 160,
+                    y: Math.random() * 140,
+                    r: 3 + Math.random() * 5,
+                    speed: 0.5 + Math.random() * 1.2
+                });
+            }
+        }
+
+        // Helper for rounded rectangles
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        /* ------------------------------------------
+         * DRAW EXPERIMENT 1: SYRINGE & PRESSURE
+         * ------------------------------------------ */
+        function drawPressureSim(w, h) {
+            // Smooth interpolation
+            state.displayPressure += (state.pressureVal - state.displayPressure) * 0.15;
+            const p = state.displayPressure; // 0 to 100
+
+            const cx = w * 0.5;
+            const barrelW = Math.min(150, w * 0.34);
+            const barrelH = 195;
+            const barrelX = cx - barrelW / 2;
+            const barrelY = h * 0.30;
+            const barrelBottom = barrelY + barrelH;
+
+            // Piston position inside barrel
+            // p=0 -> near top (barrelY + 22), p=100 -> pushed down (barrelY + 125)
+            const pistonY = barrelY + 20 + (p / 100) * 105;
+            const pistonHeadH = 18;
+            const gasTopY = pistonY + pistonHeadH;
+            const gasHeight = Math.max(40, barrelBottom - gasTopY);
+
+            // 1. Draw Finger / Cap blocking the bottom tip of syringe
+            const tipW = 28;
+            const tipH = 22;
+            ctx.fillStyle = '#cbd5e1';
+            roundRect(ctx, cx - tipW / 2, barrelBottom - 2, tipW, tipH, 5);
+            ctx.fill();
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Cute rubber stopper blocking the tip
+            ctx.fillStyle = '#f43f5e';
+            roundRect(ctx, cx - 26, barrelBottom + 14, 52, 18, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#be123c';
+            ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px "Noto Sans KR"';
+            ctx.textAlign = 'center';
+            ctx.fillText('고무마개(막힘)', cx, barrelBottom + 27);
+
+            // 2. Draw Plunger Rod & Handle (Above barrel)
+            const rodW = 22;
+            const handleTopY = pistonY - 95;
+            
+            // Plunger Rod
+            ctx.fillStyle = '#e2e8f0';
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(cx - rodW / 2, handleTopY, rodW, 95);
+            ctx.strokeRect(cx - rodW / 2, handleTopY, rodW, 95);
+
+            // Plunger Top Handle
+            const handleW = barrelW * 0.78;
+            ctx.fillStyle = '#3b82f6';
+            roundRect(ctx, cx - handleW / 2, handleTopY - 16, handleW, 18, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#1d4ed8';
+            ctx.stroke();
+
+            // 3. Draw Force Arrow (Downward pressing visual)
+            if (p > 8) {
+                const arrowScale = 0.6 + (p / 100) * 0.7;
+                const arrowY = handleTopY - 24;
+                ctx.save();
+                ctx.translate(cx, arrowY);
+                ctx.scale(arrowScale, arrowScale);
+                ctx.fillStyle = p > 65 ? '#e11d48' : '#2563eb';
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(-18, -18);
+                ctx.lineTo(-8, -18);
+                ctx.lineTo(-8, -38);
+                ctx.lineTo(8, -38);
+                ctx.lineTo(8, -18);
+                ctx.lineTo(18, -18);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+                ctx.fillStyle = p > 65 ? '#be123c' : '#1d4ed8';
+                ctx.font = 'bold 13px "Noto Sans KR"';
+                ctx.textAlign = 'center';
+                ctx.fillText(p > 65 ? '세게 꾹!!' : '누르는 힘', cx + 65, handleTopY - 22);
+            }
+
+            // 4. Syringe Barrel Background (Trapped Gas Space)
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
+            roundRect(ctx, barrelX, barrelY, barrelW, barrelH, 12);
+            ctx.fill();
+
+            // Highlight trapped gas zone
+            const densityAlpha = 0.25 + (p / 100) * 0.35;
+            ctx.fillStyle = `rgba(125, 211, 252, ${densityAlpha})`;
+            ctx.fillRect(barrelX + 4, gasTopY, barrelW - 8, gasHeight - 4);
+
+            // 5. Cute Marshmallow Character inside the syringe (shrinks as pressure increases!)
+            const marshScale = 1.15 - (p / 100) * 0.48; // 1.15 -> 0.67
+            const marshW = 46 * marshScale;
+            const marshH = 38 * marshScale;
+            const marshX = cx - marshW / 2;
+            const marshY = barrelBottom - marshH - 12;
+
+            ctx.save();
+            ctx.fillStyle = '#fff1f2';
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 2.5;
+            roundRect(ctx, marshX, marshY, marshW, marshH, 10 * marshScale);
+            ctx.fill();
+            ctx.stroke();
+
+            // Marshmallow cute face
+            const eyeY = marshY + marshH * 0.45;
+            ctx.fillStyle = '#334155';
+            if (p > 70) {
+                // Squished > < eyes
+                ctx.font = `bold ${Math.max(10, Math.round(13 * marshScale))}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText('>_<', cx, eyeY + 4);
+            } else {
+                ctx.beginPath();
+                ctx.arc(cx - 7 * marshScale, eyeY, 2.3 * marshScale, 0, Math.PI * 2);
+                ctx.arc(cx + 7 * marshScale, eyeY, 2.3 * marshScale, 0, Math.PI * 2);
+                ctx.fill();
+                // Smile
+                ctx.beginPath();
+                ctx.arc(cx, eyeY + 3 * marshScale, 4 * marshScale, 0, Math.PI);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 6. Gas Particles inside Syringe
+            if (state.showParticles) {
+                const pad = 10;
+                const boxLeft = barrelX + pad;
+                const boxRight = barrelX + barrelW - pad;
+                const boxTop = gasTopY + pad;
+                const boxBottom = barrelBottom - pad;
+
+                const speedMul = 1.0 + (p / 100) * 0.45; // Slightly more collisions when crowded
+
+                state.particles.forEach(pt => {
+                    pt.rx += pt.vx * speedMul;
+                    pt.ry += pt.vy * speedMul;
+
+                    if (pt.rx <= 0.05) { pt.rx = 0.05; pt.vx = Math.abs(pt.vx); }
+                    if (pt.rx >= 0.95) { pt.rx = 0.95; pt.vx = -Math.abs(pt.vx); }
+                    if (pt.ry <= 0.06) { pt.ry = 0.06; pt.vy = Math.abs(pt.vy); }
+                    if (pt.ry >= 0.94) { pt.ry = 0.94; pt.vy = -Math.abs(pt.vy); }
+
+                    const px = boxLeft + pt.rx * (boxRight - boxLeft);
+                    const py = boxTop + pt.ry * (boxBottom - boxTop);
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, pt.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = pt.color;
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                });
+            }
+
+            // 7. Rubber Piston Head
+            ctx.fillStyle = '#334155';
+            roundRect(ctx, barrelX + 3, pistonY, barrelW - 6, pistonHeadH, 5);
+            ctx.fill();
+
+            // 8. Syringe Barrel Glass Outline & Flanges & Graduations (mL)
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 3.5;
+            roundRect(ctx, barrelX, barrelY, barrelW, barrelH, 10);
+            ctx.stroke();
+
+            // Side Flanges at top of barrel
+            ctx.fillStyle = '#cbd5e1';
+            roundRect(ctx, barrelX - 18, barrelY - 4, barrelW + 36, 10, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            // Graduation marks (60mL at top -> 10mL near bottom)
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.font = 'bold 12px "Noto Sans KR"';
+            ctx.textAlign = 'left';
+
+            const mlLevels = [60, 50, 40, 30, 20];
+            mlLevels.forEach((ml, idx) => {
+                const markY = barrelY + 38 + idx * 32;
+                ctx.beginPath();
+                ctx.moveTo(barrelX + barrelW - 22, markY);
+                ctx.lineTo(barrelX + barrelW, markY);
+                ctx.stroke();
+                ctx.fillText(`${ml}mL`, barrelX + barrelW + 8, markY + 4);
+            });
+
+            // Volume Callout Tag on Left
+            const currentML = Math.round(60 - (p * 0.4));
+            const tagX = Math.max(12, barrelX - 115);
+            const tagY = gasTopY + gasHeight / 2 - 20;
+
+            ctx.fillStyle = '#0284c7';
+            roundRect(ctx, tagX, tagY, 96, 40, 12);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px "Noto Sans KR"';
+            ctx.textAlign = 'center';
+            ctx.fillText('기체 부피', tagX + 48, tagY + 16);
+            ctx.font = '900 15px "Noto Sans KR"';
+            ctx.fillText(`${currentML} mL`, tagX + 48, tagY + 34);
+        }
+
+        /* ------------------------------------------
+         * DRAW EXPERIMENT 2: VACUUM CHAMBER & TIED BALLOON
+         * ------------------------------------------ */
+        function drawVacuumSim(w, h) {
+            state.displayVacuum += (state.vacuumVal - state.displayVacuum) * 0.12;
+            const v = state.displayVacuum; // 0 (normal air) to 100 (air removed)
+
+            const cx = w * 0.48;
+            const jarW = Math.min(220, w * 0.52);
+            const jarH = 225;
+            const jarX = cx - jarW / 2;
+            const jarY = h - jarH - 28;
+            const jarBottom = jarY + jarH;
+
+            // 1. Draw Suction Pump & Exhaust Pipe on the Top/Right
+            const topCapW = 54;
+            const topCapH = 22;
+            ctx.fillStyle = '#64748b';
+            roundRect(ctx, cx - topCapW / 2, jarY - topCapH + 4, topCapW, topCapH, 6);
+            ctx.fill();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // Exhaust Tube going from top valve to right side pump
+            const pumpX = Math.min(w - 58, jarX + jarW + 24);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 10;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(cx, jarY - topCapH + 4);
+            ctx.lineTo(cx, jarY - 34);
+            ctx.lineTo(pumpX, jarY - 34);
+            ctx.lineTo(pumpX, jarY + 15);
+            ctx.stroke();
+
+            // Pump Handle / Body on Right
+            const pumpOffset = state.pumpAnimPhase > 0 ? Math.sin(state.pumpAnimPhase * 0.8) * 8 : 0;
+            if (state.pumpAnimPhase > 0) state.pumpAnimPhase -= 0.4;
+
+            ctx.fillStyle = '#a855f7';
+            roundRect(ctx, pumpX - 24, jarY + 15 + pumpOffset, 48, 36, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#6b21a8';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px "Noto Sans KR"';
+            ctx.textAlign = 'center';
+            ctx.fillText('공기 펌프', pumpX, jarY + 37 + pumpOffset);
+
+            // Air Extraction Arrows & Puff Visual when air is removed (v > 10)
+            if (v > 10) {
+                ctx.save();
+                ctx.fillStyle = '#9333ea';
+                ctx.font = 'bold 12px "Noto Sans KR"';
+                ctx.textAlign = 'center';
+                ctx.fillText('💨 공기 빼는 중!', cx, jarY - 44);
+
+                // Arrow pointing out at top
+                ctx.strokeStyle = '#9333ea';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(cx - 12, jarY - 26);
+                ctx.lineTo(cx + 12, jarY - 26);
+                ctx.lineTo(cx + 6, jarY - 31);
+                ctx.moveTo(cx + 12, jarY - 26);
+                ctx.lineTo(cx + 6, jarY - 21);
+                ctx.stroke();
+
+                // Puff clouds coming out of pump
+                const puffAlpha = Math.min(0.85, v / 100);
+                ctx.fillStyle = `rgba(192, 132, 252, ${puffAlpha * 0.45})`;
+                ctx.beginPath();
+                ctx.arc(pumpX + 26, jarY + 60, 10 + (v % 8), 0, Math.PI * 2);
+                ctx.arc(pumpX + 36, jarY + 72, 7 + (v % 6), 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 2. Draw Transparent Vacuum Chamber (감압 용기) Body
+            const bgAlpha = 0.45 - (v / 100) * 0.3; // Gets clearer as air leaves
+            ctx.fillStyle = `rgba(224, 242, 254, ${bgAlpha})`;
+            roundRect(ctx, jarX, jarY, jarW, jarH, 28);
+            ctx.fill();
+
+            // Chamber Base Plate
+            ctx.fillStyle = '#475569';
+            roundRect(ctx, jarX - 14, jarBottom - 10, jarW + 28, 20, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // 3. Tied Rubber Balloon inside the Chamber!
+            // Balloon grows dramatically as external air is pumped out (v: 0 -> 100)
+            const balRx = 34 + (v / 100) * 44; // 34px -> 78px
+            const balRy = 38 + (v / 100) * 48; // 38px -> 86px
+            const knotY = jarBottom - 18;
+            const balCy = knotY - balRy;
+
+            // Balloon tied knot at bottom
+            ctx.fillStyle = '#f43f5e';
+            ctx.strokeStyle = '#be123c';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, knotY - 4);
+            ctx.lineTo(cx - 9, knotY + 7);
+            ctx.lineTo(cx + 9, knotY + 7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Balloon Main Body (Pink/Coral Cute Balloon)
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(cx, balCy, balRx, balRy, 0, 0, Math.PI * 2);
+            const balGrad = ctx.createRadialGradient(
+                cx - balRx * 0.3, balCy - balRy * 0.3, 6,
+                cx, balCy, balRy
+            );
+            balGrad.addColorStop(0, '#fecdd3');
+            balGrad.addColorStop(0.6, '#fb7185');
+            balGrad.addColorStop(1, '#e11d48');
+            ctx.fillStyle = balGrad;
+            ctx.fill();
+            ctx.strokeStyle = '#be123c';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Cute Face on the Balloon (scales with balloon size!)
+            const faceScale = 0.75 + (v / 100) * 0.55;
+            const eyeY = balCy - 6 * faceScale;
+            ctx.fillStyle = '#881337';
+            ctx.beginPath();
+            ctx.arc(cx - 12 * faceScale, eyeY, 3 * faceScale, 0, Math.PI * 2);
+            ctx.arc(cx + 12 * faceScale, eyeY, 3 * faceScale, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (v > 65) {
+                // Amazed "O" mouth when inflated big
+                ctx.beginPath();
+                ctx.arc(cx, eyeY + 11 * faceScale, 5 * faceScale, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // Happy smile
+                ctx.strokeStyle = '#881337';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.arc(cx, eyeY + 5 * faceScale, 6 * faceScale, 0, Math.PI);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 4. Pushing Force Arrows (External vs Internal Pressure Comparison)
+            ctx.save();
+            // Inward blue arrows (External air pushing on balloon - shrinks as air is removed)
+            const extScale = Math.max(0.25, 1.0 - (v / 100) * 0.75);
+            ctx.fillStyle = '#0284c7';
+            // Left inward arrow
+            ctx.beginPath();
+            ctx.moveTo(cx - balRx - 4, balCy);
+            ctx.lineTo(cx - balRx - 4 - 14 * extScale, balCy - 7 * extScale);
+            ctx.lineTo(cx - balRx - 4 - 14 * extScale, balCy + 7 * extScale);
+            ctx.closePath();
+            ctx.fill();
+            // Right inward arrow
+            ctx.beginPath();
+            ctx.moveTo(cx + balRx + 4, balCy);
+            ctx.lineTo(cx + balRx + 4 + 14 * extScale, balCy - 7 * extScale);
+            ctx.lineTo(cx + balRx + 4 + 14 * extScale, balCy + 7 * extScale);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+
+            // 5. Gas Particles (Inside Balloon vs Outside inside Chamber)
+            if (state.showParticles) {
+                // 5A. Outer Chamber Air Particles (Blue) - Count decreases as air is pumped out!
+                const activeOuterCount = Math.max(2, Math.round(24 * (1 - v / 115)));
+                for (let i = 0; i < activeOuterCount; i++) {
+                    const pt = state.outerParticles[i];
+                    pt.rx += pt.vx;
+                    pt.ry += pt.vy;
+
+                    if (pt.rx <= 0.06) { pt.rx = 0.06; pt.vx = Math.abs(pt.vx); }
+                    if (pt.rx >= 0.94) { pt.rx = 0.94; pt.vx = -Math.abs(pt.vx); }
+                    if (pt.ry <= 0.06) { pt.ry = 0.06; pt.vy = Math.abs(pt.vy); }
+                    if (pt.ry >= 0.92) { pt.ry = 0.92; pt.vy = -Math.abs(pt.vy); }
+
+                    let px = jarX + 12 + pt.rx * (jarW - 24);
+                    let py = jarY + 14 + pt.ry * (jarH - 32);
+
+                    // Gently push outer particles outside the balloon ellipse
+                    const dx = (px - cx) / (balRx + 6);
+                    const dy = (py - balCy) / (balRy + 6);
+                    const distSq = dx * dx + dy * dy;
+                    if (distSq < 1) {
+                        const angle = Math.atan2(dy, dx);
+                        px = cx + Math.cos(angle) * (balRx + 8);
+                        py = balCy + Math.sin(angle) * (balRy + 8);
+                        pt.vx = -pt.vx;
+                        pt.vy = -pt.vy;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, pt.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = '#0ea5e9';
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+
+                // 5B. Inner Balloon Gas Particles (Constant 16 Orange/Yellow Particles!)
+                // Number of particles stays the same because the balloon is tied, but they spread out!
+                const innerCount = 16;
+                for (let i = 0; i < innerCount; i++) {
+                    const pt = state.particles[i];
+                    pt.rx += pt.vx * 1.1;
+                    pt.ry += pt.vy * 1.1;
+
+                    if (pt.rx <= 0.12) { pt.rx = 0.12; pt.vx = Math.abs(pt.vx); }
+                    if (pt.rx >= 0.88) { pt.rx = 0.88; pt.vx = -Math.abs(pt.vx); }
+                    if (pt.ry <= 0.12) { pt.ry = 0.12; pt.vy = Math.abs(pt.vy); }
+                    if (pt.ry >= 0.88) { pt.ry = 0.88; pt.vy = -Math.abs(pt.vy); }
+
+                    // Map inside ellipse
+                    const normY = (pt.ry - 0.5) * 1.65;
+                    const maxHalfX = balRx * Math.sqrt(Math.max(0.1, 1 - normY * normY)) * 0.82;
+                    const px = cx + (pt.rx - 0.5) * 2 * maxHalfX;
+                    const py = balCy + normY * balRy * 0.85;
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+            }
+
+            // 6. Chamber Glass Thick Rim Outline
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 4;
+            roundRect(ctx, jarX, jarY, jarW, jarH, 28);
+            ctx.stroke();
+
+            // Left Callout Tag showing Pressure & Volume status
+            const tagX = Math.max(10, jarX - 112);
+            const tagY = jarY + 35;
+            ctx.fillStyle = v > 60 ? '#a21caf' : '#6d28d9';
+            roundRect(ctx, tagX, tagY, 98, 52, 12);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px "Noto Sans KR"';
+            ctx.textAlign = 'center';
+            ctx.fillText('주변 누르는 힘', tagX + 49, tagY + 18);
+            ctx.font = '900 14px "Noto Sans KR"';
+            ctx.fillText(v < 20 ? '보통 압력' : (v <= 65 ? '낮아짐 ↓' : '매우 낮음 ↓↓'), tagX + 49, tagY + 39);
+        }
+
+        /* ------------------------------------------
+         * DRAW EXPERIMENT 3: FLASK, BALLOON & TEMP
+         * ------------------------------------------ */
+        function drawTempSim(w, h) {
+            state.displayTemp += (state.tempVal - state.displayTemp) * 0.12;
+            const t = state.displayTemp; // 0 (cold) to 100 (hot)
+
+            const cx = w * 0.5;
+            const beakerW = Math.min(240, w * 0.55);
+            const beakerH = 145;
+            const beakerX = cx - beakerW / 2;
+            const beakerY = h - beakerH - 22;
+            const beakerBottom = beakerY + beakerH;
+
+            // 1. Water Color interpolation inside Beaker
+            let waterColor = 'rgba(125, 211, 252, 0.55)'; // Cold blue
+            if (t > 65) {
+                waterColor = 'rgba(251, 146, 60, 0.55)'; // Warm orange-red
+            } else if (t >= 25) {
+                waterColor = 'rgba(165, 243, 252, 0.5)'; // Room temp aqua
+            }
+
+            // Fill Beaker Water
+            ctx.fillStyle = waterColor;
+            roundRect(ctx, beakerX + 4, beakerY + 22, beakerW - 8, beakerH - 26, 12);
+            ctx.fill();
+
+            // 2. Ice Cubes (When cold t < 35) OR Steam/Bubbles (When hot t > 60)
+            if (t < 35) {
+                const iceAlpha = Math.min(1, (35 - t) / 25);
+                ctx.save();
+                ctx.fillStyle = `rgba(255, 255, 255, ${0.8 * iceAlpha})`;
+                ctx.strokeStyle = `rgba(56, 189, 248, ${0.9 * iceAlpha})`;
+                ctx.lineWidth = 2;
+                // Left & Right floating ice cubes
+                const icePositions = [beakerX + 18, beakerX + 46, beakerX + beakerW - 44, beakerX + beakerW - 72];
+                icePositions.forEach((ix, idx) => {
+                    const iy = beakerY + 24 + (idx % 2) * 8;
+                    roundRect(ctx, ix, iy, 22, 18, 4);
+                    ctx.fill();
+                    ctx.stroke();
+                });
+                ctx.restore();
+            }
+
+            if (t > 58) {
+                const bubbleAlpha = Math.min(0.85, (t - 58) / 35);
+                ctx.fillStyle = `rgba(255, 255, 255, ${bubbleAlpha})`;
+                state.bubbles.forEach(b => {
+                    b.y -= b.speed * (t / 50);
+                    if (b.y < 25) b.y = beakerH - 12;
+                    ctx.beginPath();
+                    ctx.arc(cx + b.xOff, beakerY + b.y, b.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // 3. Draw Erlenmeyer Flask (삼각 플라스크) sitting inside Beaker
+            const neckW = 36;
+            const neckTopY = beakerY - 35;
+            const neckBottomY = beakerY + 18;
+            const flaskBaseW = 128;
+            const flaskBottomY = beakerBottom - 14;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx - neckW / 2, neckTopY);
+            ctx.lineTo(cx + neckW / 2, neckTopY);
+            ctx.lineTo(cx + neckW / 2, neckBottomY);
+            ctx.lineTo(cx + flaskBaseW / 2, flaskBottomY - 10);
+            ctx.quadraticCurveTo(cx + flaskBaseW / 2, flaskBottomY, cx + flaskBaseW / 2 - 12, flaskBottomY);
+            ctx.lineTo(cx - flaskBaseW / 2 + 12, flaskBottomY);
+            ctx.quadraticCurveTo(cx - flaskBaseW / 2, flaskBottomY, cx - flaskBaseW / 2, flaskBottomY - 10);
+            ctx.lineTo(cx - neckW / 2, neckBottomY);
+            ctx.closePath();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.fill();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+            ctx.restore();
+
+            // 4. Draw Balloon on top of the Flask Neck!
+            // Balloon radius scales dramatically with temperature (t: 0 -> 100)
+            const balloonRx = 22 + (t / 100) * 38; // 22px (shrunk) -> 60px (big)
+            const balloonRy = 24 + (t / 100) * 46; // 24px -> 70px
+            const balloonCenterY = neckTopY - balloonRy + 4;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(cx, balloonCenterY, balloonRx, balloonRy, 0, 0, Math.PI * 2);
+            
+            // Rich yellow/gold balloon gradient
+            const grad = ctx.createRadialGradient(
+                cx - balloonRx * 0.3, balloonCenterY - balloonRy * 0.3, 5,
+                cx, balloonCenterY, balloonRy
+            );
+            grad.addColorStop(0, '#fef08a');
+            grad.addColorStop(0.7, '#facc15');
+            grad.addColorStop(1, '#eab308');
+
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.strokeStyle = '#ca8a04';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            // Balloon Collar around flask rim
+            ctx.fillStyle = '#eab308';
+            roundRect(ctx, cx - neckW / 2 - 4, neckTopY - 4, neckW + 8, 12, 4);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // 5. Gas Particles moving inside Flask AND Balloon!
+            if (state.showParticles) {
+                // Speed scales strongly with temperature
+                const speedMul = 0.38 + (t / 100) * 2.1;
+
+                state.particles.forEach((pt, idx) => {
+                    pt.rx += pt.vx * speedMul;
+                    pt.ry += pt.vy * speedMul;
+
+                    if (pt.rx <= 0.08) { pt.rx = 0.08; pt.vx = Math.abs(pt.vx); }
+                    if (pt.rx >= 0.92) { pt.rx = 0.92; pt.vx = -Math.abs(pt.vx); }
+                    if (pt.ry <= 0.06) { pt.ry = 0.06; pt.vy = Math.abs(pt.vy); }
+                    if (pt.ry >= 0.94) { pt.ry = 0.94; pt.vy = -Math.abs(pt.vy); }
+
+                    // Map particles: some in balloon, some in flask
+                    // As temp increases, more particles reach high up into the inflated balloon
+                    const topLimitY = balloonCenterY - balloonRy * 0.72;
+                    const bottomLimitY = flaskBottomY - 14;
+                    const py = topLimitY + pt.ry * (bottomLimitY - topLimitY);
+
+                    // Compute horizontal bounds based on y position (balloon vs neck vs flask cone)
+                    let halfWidth = 20;
+                    if (py < neckTopY) {
+                        // Inside balloon
+                        const dy = (py - balloonCenterY) / balloonRy;
+                        halfWidth = Math.max(10, balloonRx * Math.sqrt(Math.max(0.1, 1 - dy * dy)) - 8);
+                    } else if (py < neckBottomY) {
+                        // Inside neck
+                        halfWidth = neckW / 2 - 7;
+                    } else {
+                        // Inside flask cone
+                        const ratio = (py - neckBottomY) / (flaskBottomY - neckBottomY);
+                        halfWidth = (neckW / 2) + ratio * (flaskBaseW / 2 - neckW / 2) - 10;
+                    }
+
+                    const px = cx + (pt.rx - 0.5) * 2 * halfWidth;
+
+                    // Particle color warms up slightly at high temp
+                    ctx.beginPath();
+                    ctx.arc(px, py, pt.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = t > 65 ? '#f97316' : (t < 25 ? '#0284c7' : '#3b82f6');
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    // Motion lines when hot!
+                    if (t > 68) {
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(px - pt.vx * 450, py - pt.vy * 450);
+                        ctx.strokeStyle = 'rgba(249, 115, 22, 0.45)';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+                });
+            }
+
+            // 6. Beaker Glass Outline
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(beakerX, beakerY);
+            ctx.lineTo(beakerX, beakerBottom - 12);
+            ctx.quadraticCurveTo(beakerX, beakerBottom, beakerX + 12, beakerBottom);
+            ctx.lineTo(beakerX + beakerW - 12, beakerBottom);
+            ctx.quadraticCurveTo(beakerX + beakerW, beakerBottom, beakerX + beakerW, beakerBottom - 12);
+            ctx.lineTo(beakerX + beakerW, beakerY);
+            ctx.stroke();
+
+            // 7. Visual Thermometer on the Right Side
+            const thermX = Math.min(w - 42, beakerX + beakerW + 36);
+            const thermTop = beakerY - 30;
+            const thermH = 140;
+
+            // Thermometer back tube
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 3;
+            roundRect(ctx, thermX - 8, thermTop, 16, thermH, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            // Thermometer Red Liquid
+            const fillH = 15 + (t / 100) * (thermH - 28);
+            ctx.fillStyle = t < 25 ? '#0ea5e9' : '#ef4444';
+            ctx.fillRect(thermX - 4, thermTop + thermH - fillH, 8, fillH);
+
+            // Thermometer Bulb
+            ctx.beginPath();
+            ctx.arc(thermX, thermTop + thermH + 6, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Temp Text Label
+            const tempC = Math.round(5 + (t * 0.65));
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '900 14px "Noto Sans KR"';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${tempC}°C`, thermX, thermTop - 10);
+        }
+
+        /* ------------------------------------------
+         * MAIN ANIMATION LOOP
+         * ------------------------------------------ */
+        function animate() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const w = rect.width;
+            const h = rect.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            if (state.mode === 'pressure') {
+                drawPressureSim(w, h);
+            } else if (state.mode === 'vacuum') {
+                drawVacuumSim(w, h);
+            } else {
+                drawTempSim(w, h);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            initParticles();
+            handlePressureChange(state.pressureVal, true);
+            renderQuiz();
+            animate();
+        };
+    </script>
+</body>
+</html>
